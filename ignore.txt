@@ -1,0 +1,83 @@
+I am building a global text expander / automation engine similar to Taurine using Node.js + TypeScript.
+
+Current Goal:
+Build ONLY the MVP first (not full production app).
+
+Core MVP behavior:
+- Run in background
+- Listen to global keyboard events across applications
+- Detect trigger patterns like:
+  nvme>email
+- Replace typed text globally with mapped snippet values
+- Example:
+  nvme>email
+  →
+  name@gmail.com
+
+Important architectural understanding:
+- The app does NOT read text from applications
+- It listens to OS keyboard events globally
+- It maintains temporary internal buffers only
+- It simulates backspaces + typing to replace text
+
+Current architecture:
+- Global keyboard listener
+- Rolling buffer for trigger detection
+- Separate command buffer for active command capture
+- State machine approach
+
+Flow:
+1. Listen to all keydown events globally
+2. Keep small rolling buffer
+3. Detect trigger:
+   nvme>
+4. Enter tracking mode
+5. Capture command after trigger
+6. On SPACE:
+   - lookup snippet
+   - simulate BACKSPACE for commandBuffer.length
+   - simulate typing replacement
+7. Reset buffers/state
+
+Current variables:
+- rolling buffer
+- commandBuffer / afterbuffer
+- tracking boolean (may later become enum state)
+
+Important engineering notes:
+- Internal buffers are NOT actual application text
+- Changing buffers does not modify Chrome/VSCode/etc
+- Real replacement happens through simulated keyboard events
+- Need protection against recursive listener triggering during injected typing
+- Need rolling buffer limit like:
+  buffer = buffer.slice(-20)
+
+Current stack:
+- Node.js
+- TypeScript
+- node-global-key-listener
+- planning to use @nut-tree-fork/nut-js for typing/backspaces
+
+Current code already supports:
+- rolling buffer
+- trigger detection
+- command capture
+- backspace handling
+- snippet lookup
+
+Next milestone:
+Implement actual global text replacement using:
+- simulated BACKSPACE
+- simulated typing
+
+Need guidance like a senior systems/software engineer:
+- architecture
+- event flow
+- edge cases
+- optimization
+- parser design
+- keyboard injection
+- OS-level behavior
+- future scalability
+- daemon/service architecture
+- avoiding recursive triggers
